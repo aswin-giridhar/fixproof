@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Apply for a parking permit - Riverside Borough Council</title>
+</head>
+<body>
+<header class="header">
+  <a href="/"><img src="/logo.png" alt="Riverside Borough Council home"></a>
+  <nav class="nav" aria-label="Main">
+    <a href="/services">Services</a>
+    <a href="/bins">Bins and recycling</a>
+    <a href="/search" aria-label="Search"><i class="icon-search" aria-hidden="true"></i></a>
+  </nav>
+</header>
+<main class="content">
+  <h1>Apply for a resident parking permit</h1>
+  <h2>Before you start</h2>
+  <p>You can apply for a permit if you live in a controlled parking zone. A permit costs 85 pounds for 12 months.</p>
+  <img src="/zones-map.png" alt="Map of controlled parking zones">
+  <h3>What you need</h3>
+  <p>You will need your vehicle registration number and proof of address, such as a council tax bill.</p>
+  <form action="/permits/apply" method="post">
+    <h2>Your details</h2>
+    <label for="fullname">Full name</label> <input type="text" id="fullname" name="fullname">
+    <label for="email">Email address</label> <input type="email" id="email" name="email">
+    <label for="postcode">Postcode</label> <input type="text" id="postcode" name="postcode" placeholder="Postcode">
+    <label for="vrm">Vehicle registration</label> <input type="text" id="vrm" name="vrm">
+    <label for="zone">Permit zone</label>
+    <select id="zone" name="zone">
+      <option>Zone A - Riverside North</option>
+      <option>Zone B - Riverside South</option>
+    </select>
+    <label for="notes">Anything else we should know</label>
+    <textarea id="notes" name="notes"></textarea>
+    <input type="image" src="/upload.png" name="upload" alt="Upload proof of address">
+    <button type="submit">Submit application</button>
+  </form>
+  <p>Read our <a href="/privacy">privacy notice</a> to find out how we use your data.</p>
+</main>
+<footer class="footer">
+  <p>Riverside Borough Council, Town Hall, High Street.</p>
+  <a href="/contact">Contact us</a>
+</footer>
+</body>
+</html>
