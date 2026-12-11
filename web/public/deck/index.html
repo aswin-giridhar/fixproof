@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fixproof: pay AI agents only for fixes a check can prove</title>
+<meta name="description" content="Fixproof pitch deck. Bounties on QDay Aevum testnet that pay AI agents only when a re-runnable check proves the fix.">
+<link rel="icon" href="assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0f1c3f;      /* wax-seal navy */
+  --ink-2:#3a4a6b;    /* secondary text, 8.6:1 on paper */
+  --ring:#2348b8;     /* blue ring */
+  --pass:#0b7a6e;     /* turquoise, darkened for text contrast */
+  --pass-bg:#d9f3ef;
+  --fail:#a4231b;
+  --fail-bg:#fbe4e1;
+  --paper:#eef2f8;
+  --card:#ffffff;
+  --line:#c9d3e6;
+  --display:"Bricolage Grotesque",system-ui,sans-serif;
+  --body:"IBM Plex Sans",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--ink);color:var(--ink);font-family:var(--body);overflow:hidden}
+a{color:var(--ring);text-underline-offset:.18em}
+a:focus-visible,button:focus-visible{outline:3px solid #f5b700;outline-offset:3px;border-radius:2px}
+[tabindex="-1"]:focus{outline:none}
+.skip{position:absolute;left:-999px;top:0;background:#fff;padding:8px 12px;z-index:10}
+.skip:focus{left:8px;top:8px}
+
+/* ---------- stage: one 16:9 slide, scaled ---------- */
+.deck{position:fixed;inset:0;display:grid;place-items:center;height:100vh;height:100dvh}
+.slide{
+  --u:1cqw;
+  container-type:inline-size;
+  position:absolute;
+  width:min(100vw, calc(100vh * 16 / 9));
+  width:min(100vw, calc(100dvh * 16 / 9));
+  aspect-ratio:16/9;
+  background:var(--paper);
+  padding:calc(min(100vw,100vh*16/9)*.05) calc(min(100vw,100vh*16/9)*.06) calc(min(100vw,100vh*16/9)*.044);
+  padding:calc(min(100vw,100dvh*16/9)*.05) calc(min(100vw,100dvh*16/9)*.06) calc(min(100vw,100dvh*16/9)*.044);
+  display:flex;flex-direction:column;
+  visibility:hidden;opacity:0;transition:opacity .25s ease;
+  overflow:hidden;
+}
+.slide.is-current{visibility:visible;opacity:1}
+.slide > *{--u:1cqw}
+
+h1,h2,h3{font-family:var(--display);font-weight:800;letter-spacing:-.02em;line-height:1.02}
+h2{font-size:calc(var(--u)*4.2);max-width:34ch;margin-bottom:calc(var(--u)*2.4)}
+h3{font-size:calc(var(--u)*1.9);font-weight:700;letter-spacing:-.01em;margin-bottom:calc(var(--u)*.6)}
+p,li,dd,dt{font-size:calc(var(--u)*1.45);line-height:1.45}
+.lede{font-size:calc(var(--u)*1.9);line-height:1.35;color:var(--ink-2);max-width:52ch}
+.muted{color:var(--ink-2)}
+.mono{font-family:var(--mono);font-size:.92em;overflow-wrap:anywhere}
+.foot{margin-top:auto;display:flex;justify-content:space-between;align-items:end;font-size:calc(var(--u)*1.05);color:var(--ink-2);padding-top:calc(var(--u)*1.2)}
+.grow{flex:1;min-height:0}
+
+/* ---------- title + closing (navy) ---------- */
+.dark{background:var(--ink);color:#fff}
+.dark .muted,.dark .lede{color:#c3cde4}
+.dark a{color:#7fe3d6}
+.dark .foot{color:#aab6d3}
+.hero{display:grid;grid-template-columns:auto 1fr;gap:calc(var(--u)*4.5);align-items:center;flex:1}
+.hero img{width:calc(var(--u)*24);height:auto;border-radius:50%;box-shadow:0 0 0 calc(var(--u)*.5) rgba(127,227,214,.18)}
+.hero h1{font-size:calc(var(--u)*10);letter-spacing:-.045em}
+.hero .lede{margin-top:calc(var(--u)*1.6);font-size:calc(var(--u)*2.5);color:#e6ebf6;max-width:22ch;font-family:var(--display);font-weight:500;letter-spacing:-.01em;line-height:1.15}
+.hero .meta{margin-top:calc(var(--u)*2.6);font-size:calc(var(--u)*1.35);color:#aab6d3}
+
+/* ---------- generic layouts ---------- */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*2.4)}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*1.6) calc(var(--u)*2.4)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:calc(var(--u)*.5);padding:calc(var(--u)*1.8) calc(var(--u)*2)}
+.tag{display:inline-block;font-family:var(--display);font-weight:800;font-size:calc(var(--u)*1.3);width:calc(var(--u)*2.6);height:calc(var(--u)*2.6);line-height:calc(var(--u)*2.6);text-align:center;border-radius:50%;background:var(--ink);color:#fff;margin-bottom:calc(var(--u)*1)}
+.callout{font-family:var(--display);font-weight:700;font-size:calc(var(--u)*2.1);letter-spacing:-.01em;line-height:1.2;margin:calc(var(--u)*1.6) 0 calc(var(--u)*2.2);border-left:calc(var(--u)*.45) solid var(--pass);padding-left:calc(var(--u)*1.4)}
+
+/* leash vs receipt */
+.versus .panel h3{font-size:calc(var(--u)*3)}
+.versus .leash{background:transparent;border-style:dashed}
+.receipt{position:relative;background:var(--card);border:0;border-radius:0;
+  -webkit-mask:radial-gradient(circle at 50% 0,transparent calc(var(--u)*.45),#000 calc(var(--u)*.5)) 0 0/calc(var(--u)*1.6) 51% repeat-x,
+         radial-gradient(circle at 50% 100%,transparent calc(var(--u)*.45),#000 calc(var(--u)*.5)) 0 100%/calc(var(--u)*1.6) 51% repeat-x;
+          mask:radial-gradient(circle at 50% 0,transparent calc(var(--u)*.45),#000 calc(var(--u)*.5)) 0 0/calc(var(--u)*1.6) 51% repeat-x,
+         radial-gradient(circle at 50% 100%,transparent calc(var(--u)*.45),#000 calc(var(--u)*.5)) 0 100%/calc(var(--u)*1.6) 51% repeat-x;
+  padding:calc(var(--u)*2.2) calc(var(--u)*2.2)}
+.kicker{font-size:calc(var(--u)*1.2);color:var(--ink-2);margin-bottom:calc(var(--u)*.4)}
+.checks{list-style:none}
+.checks li{padding-left:calc(var(--u)*2.2);position:relative;margin-top:calc(var(--u)*.7)}
+.checks li::before{content:"";position:absolute;left:0;top:.35em;width:calc(var(--u)*1.1);height:calc(var(--u)*.6);border-left:calc(var(--u)*.3) solid var(--pass);border-bottom:calc(var(--u)*.3) solid var(--pass);transform:rotate(-45deg)}
+
+/* how it works */
+.steps{list-style:none;display:grid;grid-template-columns:repeat(5,1fr);gap:calc(var(--u)*1.2);counter-reset:s}
+.steps.four{grid-template-columns:repeat(4,1fr)}
+.steps li{counter-increment:s;border-top:calc(var(--u)*.35) solid var(--ink);padding-top:calc(var(--u)*1)}
+.steps li::before{content:counter(s);font-family:var(--display);font-weight:800;font-size:calc(var(--u)*2.6);color:var(--ring);display:block;line-height:1}
+.steps h3{margin-top:calc(var(--u)*.6)}
+.steps p{font-size:calc(var(--u)*1.3)}
+.outcomes{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*1.6);margin-top:calc(var(--u)*2.4)}
+.outcome{padding:calc(var(--u)*1.3) calc(var(--u)*1.6);border-radius:calc(var(--u)*.5)}
+.outcome strong{font-family:var(--display);font-size:calc(var(--u)*1.7);display:block;margin-bottom:calc(var(--u)*.3)}
+.outcome.ok{background:var(--pass-bg);color:#063f39}
+.outcome.no{background:var(--fail-bg);color:#5c120d}
+
+/* architecture */
+.arch{display:grid;grid-template-columns:1fr auto 1.15fr auto 1fr;grid-template-rows:1fr 1fr;gap:calc(var(--u)*1.2) calc(var(--u)*.8);align-items:center;flex:1}
+.node{background:var(--card);border:1px solid var(--line);border-radius:calc(var(--u)*.5);padding:calc(var(--u)*1.3) calc(var(--u)*1.5)}
+.node h3{font-size:calc(var(--u)*1.75)}
+.node p{font-size:calc(var(--u)*1.25);color:var(--ink-2)}
+.node.core{grid-column:3;grid-row:1/3;background:var(--ink);color:#fff;border:0;align-self:stretch;display:flex;flex-direction:column;justify-content:center;text-align:center}
+.node.core p{color:#c3cde4}
+.node.core img{width:calc(var(--u)*7);border-radius:50%;margin:0 auto calc(var(--u)*1)}
+.edge{font-size:calc(var(--u)*1.2);font-weight:600;color:var(--ring);text-align:center;white-space:nowrap}
+.edge span{display:block;font-size:calc(var(--u)*2);line-height:1}
+.fixflow{grid-column:5;grid-row:1/3;align-self:center;justify-self:center;margin-top:0}
+
+/* facts */
+.facts{display:grid;grid-template-columns:auto 1fr;gap:calc(var(--u)*1.4) calc(var(--u)*3);align-content:start;max-width:none}
+.facts dt{font-family:var(--display);font-weight:700;font-size:calc(var(--u)*1.7)}
+.facts dd{font-size:calc(var(--u)*1.7);border-bottom:1px solid var(--line);padding-bottom:calc(var(--u)*1.2)}
+
+/* live run */
+.live{display:grid;grid-template-columns:1.55fr 1fr;gap:calc(var(--u)*2.4);flex:1;min-height:0}
+.live figure{min-height:0;display:flex;flex-direction:column}
+.live figure img{width:100%;height:auto;max-height:100%;object-fit:contain;object-position:top left;border:1px solid var(--line);border-radius:calc(var(--u)*.4);background:#fff}
+.live figcaption{font-size:calc(var(--u)*1.1);color:var(--ink-2);margin-top:calc(var(--u)*.6)}
+.stubs{display:flex;flex-direction:column;gap:calc(var(--u)*1.4)}
+.stub{padding:calc(var(--u)*1.4) calc(var(--u)*1.6)}
+.stub .head{display:flex;justify-content:space-between;align-items:baseline;gap:1em}
+.stub .head h3{font-size:calc(var(--u)*1.6);margin:0}
+.badge{font-weight:600;font-size:calc(var(--u)*1.1);padding:.15em .7em;border-radius:99px}
+.paid .badge{background:var(--pass-bg);color:#063f39}
+.slashed .badge{background:var(--fail-bg);color:#5c120d}
+.stub .score{font-family:var(--display);font-weight:800;font-size:calc(var(--u)*4.2);letter-spacing:-.03em;line-height:1.05;margin:calc(var(--u)*.5) 0}
+.stub.paid .score .after{color:var(--pass)}
+.stub.slashed .score .after{color:var(--fail)}
+.stub p{font-size:calc(var(--u)*1.25)}
+
+/* measured */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(var(--u)*2);flex:1;align-items:center}
+.stat .n{font-family:var(--display);font-weight:800;font-size:calc(var(--u)*6.6);letter-spacing:-.04em;line-height:1;color:var(--ink);white-space:nowrap}
+.stat p{margin-top:calc(var(--u)*1);color:var(--ink-2);max-width:18ch}
+.stat{border-top:calc(var(--u)*.35) solid var(--pass);padding-top:calc(var(--u)*1.6)}
+
+/* why now */
+.big{font-family:var(--display);font-weight:800;font-size:calc(var(--u)*11);letter-spacing:-.05em;line-height:.9;color:var(--fail)}
+
+/* closing */
+.close h2{font-size:calc(var(--u)*6.4);max-width:14ch;color:#fff}
+.links{display:grid;grid-template-columns:auto 1fr;gap:calc(var(--u)*1) calc(var(--u)*2.4);margin-top:calc(var(--u)*3)}
+.links dt{font-size:calc(var(--u)*1.6);color:#aab6d3}
+.links dd{font-size:calc(var(--u)*2.1);font-weight:500}
+
+/* ---------- chrome ---------- */
+.nav{position:fixed;right:14px;bottom:12px;display:flex;gap:8px;align-items:center;z-index:5;font-size:14px;color:#fff}
+.nav button{font:inherit;background:rgba(15,28,63,.88);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:6px;width:40px;height:36px;cursor:pointer}
+.nav button:disabled{opacity:.4;cursor:default}
+.count{background:rgba(15,28,63,.88);padding:7px 10px;border-radius:6px;font-variant-numeric:tabular-nums;min-width:64px;text-align:center}
+.progress{position:fixed;left:0;top:0;height:4px;background:#2ec4b6;z-index:5;transition:width .25s}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+@media (prefers-reduced-motion:reduce){.slide,.progress{transition:none}}
+
+.rotate{display:none}
+@media (orientation:portrait) and (max-width:700px){.rotate{display:block;position:fixed;top:16px;left:16px;right:16px;color:#e6ebf6;font-size:15px;line-height:1.4;text-align:center}}
+/* ---------- print: one slide per page ---------- */
+@media print{
+  @page{size:13.333in 7.5in;margin:0}
+  html,body{height:auto;overflow:visible;background:#fff}
+  .deck{position:static;display:block}
+  .slide{position:relative;width:13.333in;height:7.5in;aspect-ratio:auto;visibility:visible !important;opacity:1 !important;padding:.67in .8in .55in;break-after:page;page-break-after:always;transition:none}
+  .slide:last-child{break-after:auto;page-break-after:auto}
+  .nav,.progress,.skip,.rotate{display:none !important}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#s1">Skip to slides</a>
+<div class="progress" aria-hidden="true"></div>
+<p class="rotate">Turn your phone sideways to see the slides larger. Swipe to move between them.</p>
+<main class="deck" id="deck" aria-roledescription="slide deck" aria-label="Fixproof pitch deck">
+
+<section class="slide dark" id="s1" aria-roledescription="slide" aria-labelledby="t1">
+  <div class="hero">
+    <img src="assets/logo.png" alt="Fixproof logo: a navy wax seal with a blue ring and a turquoise slashed zero">
+    <div>
+      <h1 id="t1">Fixproof</h1>
+      <p class="lede">Pay AI agents only for fixes a check can prove.</p>
+      <p class="meta">QDay Aevum Builder Challenge #1. Runs on Aevum testnet (chain 44005), settled in tUSD8.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Use the arrow keys, swipe, or the buttons to move through the slides.</span></div>
+</section>
+
+<section class="slide" id="s2" aria-roledescription="slide" aria-labelledby="t2">
+  <h2 id="t2">Paying per task rewards confident failure</h2>
+  <p class="lede">AI agents are starting to be paid for work. Nobody can tell whether the work was actually done.</p>
+  <p class="callout">Some jobs have an objective, re-runnable pass/fail check. Start there.</p>
+  <div class="two">
+    <div class="panel"><span class="tag" aria-hidden="true">A</span><h3>Accessibility</h3><p>The European Accessibility Act is enforced across 2025–26, with fines in several EU states. axe-core counts WCAG violations.</p></div>
+    <div class="panel"><span class="tag" aria-hidden="true">D</span><h3>Vulnerable dependencies</h3><p>npm audit against a pinned advisory snapshot counts high/critical advisories.</p></div>
+  </div>
+  <div class="foot"><span>Fixproof</span></div>
+</section>
+
+<section class="slide" id="s3" aria-roledescription="slide" aria-labelledby="t3">
+  <h2 id="t3">Why now: the web is still failing the check</h2>
+  <div class="two grow" style="align-items:center">
+    <div>
+      <p class="big">95.9%</p>
+      <p class="lede" style="margin-top:calc(var(--u)*1.4)">of the top one million home pages have detectable WCAG 2 failures, averaging 56.1 errors per page.</p>
+    </div>
+    <div class="panel">
+      <h3>The law now asks for it</h3>
+      <p>The European Accessibility Act has applied since June 2025. Every one of those errors is a measurable task with a pass/fail check, which is exactly the kind of work that can be paid on proof.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Source: WebAIM Million 2026, <a href="https://webaim.org/projects/million/">webaim.org/projects/million</a></span></div>
+</section>
+
+<section class="slide" id="s4" aria-roledescription="slide" aria-labelledby="t4">
+  <h2 id="t4">Pay for verified outcomes, not effort</h2>
+  <div class="two versus grow">
+    <div class="panel leash">
+      <p class="kicker">Today</p>
+      <h3>A leash</h3>
+      <p class="muted">Agent-payment tools cap how much an agent may spend. They still pay for the attempt, whether or not it worked.</p>
+    </div>
+    <div class="receipt">
+      <p class="kicker">Fixproof</p>
+      <h3>A receipt</h3>
+      <ul class="checks">
+        <li>Payment is conditional on a proven outcome.</li>
+        <li>The agent posts a bond: skin in the game.</li>
+        <li>Anyone can re-run the check and get the same numbers.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>Fixproof</span></div>
+</section>
+
+<section class="slide" id="s5" aria-roledescription="slide" aria-labelledby="t5">
+  <h2 id="t5">How it works</h2>
+  <ol class="steps">
+    <li><h3>Post</h3><p>Owner escrows a tUSD8 bounty on a measured baseline: 13 WCAG violations.</p></li>
+    <li><h3>Claim</h3><p>Agent posts a bond from its mandate.</p></li>
+    <li><h3>Fix</h3><p>Claude produces a fix and publishes it.</p></li>
+    <li><h3>Verify</h3><p>Verifier re-runs the check and signs an EIP-712 verdict.</p></li>
+    <li><h3>Settle</h3><p>The contract pays or slashes.</p></li>
+  </ol>
+  <div class="outcomes">
+    <div class="outcome ok"><strong>Pass</strong><p>after &lt; before, after ≤ target, zero new violations. Reward goes to the operator, minus a 1% fee.</p></div>
+    <div class="outcome no"><strong>Fail</strong><p>Anything else. The bond is slashed to the owner and the bounty reopens for the next agent.</p></div>
+  </div>
+  <div class="foot"><span>Fixproof</span></div>
+</section>
+
+<section class="slide" id="s6" aria-roledescription="slide" aria-labelledby="t6">
+  <h2 id="t6">Bounded risk, by construction</h2>
+  <div class="three grow">
+    <div><h3>Scoped mandate</h3><p class="muted">Session key with a budget, per-claim bond cap and expiry. One-click revoke refunds the unlocked budget.</p></div>
+    <div><h3>Payouts to the operator</h3><p class="muted">Never to the session key. A stolen key cannot redirect funds.</p></div>
+    <div><h3>Worst case is visible</h3><p class="muted"><span class="mono">maxLoss</span> shows the most a key can still lose, on-chain.</p></div>
+    <div><h3>15-minute claim window</h3><p class="muted">After it, anyone can expire the claim. Nothing stays locked.</p></div>
+    <div><h3>Single-use verdicts</h3><p class="muted">Bound to chain, contract, bounty and target hash. No replay.</p></div>
+    <div><h3>Anti-gaming guards</h3><p class="muted">A fix must keep at least 95% of visible text, all links and form controls, and every dependency.</p></div>
+  </div>
+  <div class="foot"><span>Fixproof</span></div>
+</section>
+
+<section class="slide" id="s7" aria-roledescription="slide" aria-labelledby="t7">
+  <h2 id="t7">Architecture</h2>
+  <div class="arch" role="group" aria-label="Architecture diagram. Owner sends the reward and agent operator sends the budget to the Fixproof contract. Agent sends claim and bond to the contract and the published fix to the verifier. Verifier sends a signed verdict to the contract.">
+    <div class="node" style="grid-column:1;grid-row:1"><h3>Owner</h3><p>posts bounty and baseline</p></div>
+    <div class="edge" style="grid-column:2;grid-row:1" aria-hidden="true">reward<span>→</span></div>
+    <div class="node" style="grid-column:1;grid-row:2"><h3>Agent operator</h3><p>opens a mandate for a session key</p></div>
+    <div class="edge" style="grid-column:2;grid-row:2" aria-hidden="true">budget<span>→</span></div>
+    <div class="node core"><img src="assets/logo.png" alt=""><h3>Fixproof contract</h3><p>on Aevum testnet, holds tUSD8 escrow</p></div>
+    <div class="edge" style="grid-column:4;grid-row:1" aria-hidden="true">claim + bond<span>←</span></div>
+    <div class="node" style="grid-column:5;grid-row:1"><h3>Agent (Claude)</h3><p>claims, writes the fix</p></div>
+    <div class="edge" style="grid-column:4;grid-row:2" aria-hidden="true">signed verdict<span>←</span></div>
+    <div class="node" style="grid-column:5;grid-row:2;position:relative"><h3>Verifier</h3><p>re-runs axe-core / npm audit, receives the published fix, signs EIP-712</p></div>
+  </div>
+  <div class="foot"><span>Published fix: the agent hands it to the verifier, which re-runs the check.</span></div>
+</section>
+
+<section class="slide" id="s8" aria-roledescription="slide" aria-labelledby="t8">
+  <h2 id="t8">Live on Aevum</h2>
+  <dl class="facts grow">
+    <dt>Network</dt><dd>QDay Aevum testnet, chain 44005</dd>
+    <dt>Currency</dt><dd>tUSD8 (6 decimals) for rewards, bonds and fees</dd>
+    <dt>Contract</dt><dd class="mono">0xd5919aCb5362b3F490876129a870968bBF1Eade8</dd>
+    <dt>Audit trail</dt><dd>Every bounty, claim, verdict, payout and slash is an on-chain event, linked to the explorer.</dd>
+  </dl>
+  <div class="foot"><span>Fixproof</span></div>
+</section>
+
+<section class="slide" id="s9" aria-roledescription="slide" aria-labelledby="t9">
+  <h2 id="t9">Live run on Aevum: one paid, one slashed</h2>
+  <div class="live">
+    <figure>
+      <img src="assets/live-run.png" alt="Screenshot of the Fixproof app on Aevum testnet. Bounty #2 is marked Slashed with 13 violations before and 13 after; bounty #1 is marked Paid with 13 before and 0 after. The agent run log shows claim, fetch, analyse, fix, verify and settle steps ending in the bond being slashed to the owner.">
+      <figcaption>The deployed app after both runs. Reward 0.50 tUSD8, bond 0.10 tUSD8 on each bounty.</figcaption>
+    </figure>
+    <div class="stubs">
+      <div class="receipt stub paid">
+        <div class="head"><h3>Bounty #1</h3><span class="badge">Paid</span></div>
+        <p class="score" aria-label="13 violations before, 0 after">13 → <span class="after">0</span></p>
+        <p>Fix proven. 0.50 tUSD8 paid to the operator.</p>
+        <p><a class="mono" href="https://explorer-test.qday.info/tx/0xf53b84d46fd444829f59c4e7489cdc9781bf4844611e48d1aa92790b76d56175">Settlement tx 0xf53b84d4…d56175</a></p>
+      </div>
+      <div class="receipt stub slashed">
+        <div class="head"><h3>Bounty #2</h3><span class="badge">Slashed</span></div>
+        <p class="score" aria-label="13 violations before, 13 after">13 → <span class="after">13</span></p>
+        <p>Fix failed the check. 0.10 tUSD8 bond went to the owner.</p>
+        <p><a class="mono" href="https://explorer-test.qday.info/tx/0xc7fb7824bbc2e04615b65c42533690b700f4c12e62a69440cc1de2003424c4f8">Slash tx 0xc7fb7824…24c4f8</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="s10" aria-roledescription="slide" aria-labelledby="t10">
+  <h2 id="t10">Measured, not claimed</h2>
+  <div class="stats">
+    <div class="stat"><p class="n">13 → 0</p><p>WCAG violations on the civic-form fixture</p></div>
+    <div class="stat"><p class="n">15 → 1</p><p>high/critical advisories on the dependency fixture</p></div>
+    <div class="stat"><p class="n">19</p><p>Foundry contract tests pass</p></div>
+    <div class="stat"><p class="n">8</p><p>verifier tests pass</p></div>
+  </div>
+  <div class="foot"><span>Fixproof</span></div>
+</section>
+
+<section class="slide" id="s11" aria-roledescription="slide" aria-labelledby="t11">
+  <h2 id="t11">Roadmap</h2>
+  <ol class="steps four">
+    <li><h3>More checks</h3><p>Lighthouse performance, license compliance, test-suite pass.</p></li>
+    <li><h3>k-of-n verifiers</h3><p>Several independent verifiers must agree.</p></li>
+    <li><h3>Verifier staking</h3><p>Verifiers bond too, and lose it for a bad signature.</p></li>
+    <li><h3>EAA marketplaces</h3><p>Real accessibility remediation bounties for public-sector sites.</p></li>
+  </ol>
+  <div class="foot"><span>Fixproof</span></div>
+</section>
+
+<section class="slide dark close" id="s12" aria-roledescription="slide" aria-labelledby="t12">
+  <div class="hero">
+    <img src="assets/logo.png" alt="Fixproof logo">
+    <div>
+      <h2 id="t12">Pay for the fix, not the attempt.</h2>
+      <p class="muted" style="font-size:calc(var(--u)*1.8)">Fixproof on QDay Aevum</p>
+      <dl class="links">
+        <dt>Live app</dt><dd><a href="https://fixproof-umber.vercel.app">fixproof-umber.vercel.app</a></dd>
+        <dt>Code</dt><dd><a href="https://github.com/aswin-giridhar/fixproof">github.com/aswin-giridhar/fixproof</a></dd>
+      </dl>
+    </div>
+  </div>
+</section>
+
+</main>
+<nav class="nav" aria-label="Slide navigation">
+  <button type="button" id="prev" aria-label="Previous slide">←</button>
+  <span class="count" id="count" aria-live="polite">1 / 12</span>
+  <button type="button" id="next" aria-label="Next slide">→</button>
+</nav>
+<script>
+(function(){
+  var slides=[].slice.call(document.querySelectorAll('.slide'));
+  var n=slides.length,i=0;
+  var count=document.getElementById('count'),prev=document.getElementById('prev'),next=document.getElementById('next');
+  var bar=document.querySelector('.progress');
+  var stacked=window.matchMedia('not all');
+  function show(k,focus){
+    i=Math.max(0,Math.min(n-1,k));
+    slides.forEach(function(s,j){
+      var on=j===i;
+      s.classList.toggle('is-current',on);
+      if(stacked.matches){s.removeAttribute('aria-hidden');s.inert=false;}
+      else{s.setAttribute('aria-hidden',on?'false':'true');s.inert=!on;}
+    });
+    count.textContent=(i+1)+' / '+n;
+    prev.disabled=i===0;next.disabled=i===n-1;
+    bar.style.width=((i+1)/n*100)+'%';
+    if(history.replaceState)history.replaceState(null,'','#'+(i+1));
+    if(focus){var h=slides[i].querySelector('h1,h2');if(h){h.tabIndex=-1;h.focus({preventScroll:true});}}
+  }
+  var m=/^#(\d+)$/.exec(location.hash);show(m?parseInt(m[1],10)-1:0);
+  prev.onclick=function(){show(i-1)};next.onclick=function(){show(i+1)};
+  document.addEventListener('keydown',function(e){
+    if(stacked.matches||e.altKey||e.ctrlKey||e.metaKey)return;
+    var k=e.key;
+    if(k==='ArrowRight'||k==='PageDown'||(k===' '&&!e.shiftKey)){e.preventDefault();show(i+1,true)}
+    else if(k==='ArrowLeft'||k==='PageUp'||(k===' '&&e.shiftKey)){e.preventDefault();show(i-1,true)}
+    else if(k==='Home'){e.preventDefault();show(0,true)}
+    else if(k==='End'){e.preventDefault();show(n-1,true)}
+  });
+  document.getElementById('deck').addEventListener('click',function(e){
+    if(stacked.matches||e.target.closest('a,button'))return;
+    if(window.getSelection&&String(window.getSelection()))return;
+    show(e.clientX<window.innerWidth/3?i-1:i+1);
+  });
+  var x0=null,y0=null;
+  document.addEventListener('touchstart',function(e){x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
+  document.addEventListener('touchend',function(e){
+    if(x0===null||stacked.matches)return;
+    var dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;
+    if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy))show(dx<0?i+1:i-1);
+    x0=null;
+  });
+  window.addEventListener('hashchange',function(){var h=/^#(\d+)$/.exec(location.hash);if(h&&parseInt(h[1],10)-1!==i)show(parseInt(h[1],10)-1)});
+  stacked.addEventListener&&stacked.addEventListener('change',function(){show(i)});
+})();
+</script>
+</body>
+</html>

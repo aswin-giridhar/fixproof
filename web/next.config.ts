@@ -8,6 +8,12 @@ const config: NextConfig = {
   outputFileTracingIncludes: {
     "/api/**": ["./node_modules/axe-core/axe.min.js", "./public/fixtures/**"],
   },
+  async redirects() {
+    return [
+      { source: "/deck", destination: "/deck/index.html", permanent: false },
+      { source: "/deck/", destination: "/deck/index.html", permanent: false },
+    ];
+  },
 };
 
 export default config;

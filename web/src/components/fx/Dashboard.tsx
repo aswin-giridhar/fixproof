@@ -100,7 +100,7 @@ export function Dashboard() {
             <a href="https://github.com/aswin-giridhar/fixproof#aevum-integration" target="_blank" rel="noreferrer">
               README<span className="sr-only"> (opens in a new tab)</span>
             </a>
-            .
+            . <a href="/deck/index.html">Pitch deck</a>.
           </p>
           <p className="sync" role="status" aria-live="polite">
             {error ? (
