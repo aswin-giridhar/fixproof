@@ -1,0 +1,19 @@
+# Local working notes, session memory and reference clones — never pushed
+/context/
+/.remember/
+/reference/
+/docs/
+
+# Secrets and build output
+.env
+.env.*
+!.env.example
+node_modules/
+.next/
+out/
+cache/
+broadcast/*/31337/
+broadcast/*/440050/
+/.superpowers/
+contracts/lib/
+contracts/out/
