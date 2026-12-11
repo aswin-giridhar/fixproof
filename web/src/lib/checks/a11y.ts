@@ -1,12 +1,19 @@
 import { JSDOM } from "jsdom";
 import { createRequire } from "node:module";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
 
 // a11y-axe-v1: axe-core inside jsdom, WCAG 2 A/AA, color-contrast disabled (jsdom has no layout).
 const require_ = createRequire(import.meta.url);
 let axeSource: string | null = null;
 function getAxeSource(): string {
-  if (!axeSource) axeSource = readFileSync(require_.resolve("axe-core/axe.min.js"), "utf8");
+  if (!axeSource) {
+    // Bundlers rewrite require.resolve; fall back to the installed file on disk (also traced for Vercel).
+    const direct = path.join(process.cwd(), "node_modules", "axe-core", "axe.min.js");
+    let file = direct;
+    if (!existsSync(direct)) file = require_.resolve("axe-core/axe.min.js");
+    axeSource = readFileSync(file, "utf8");
+  }
   return axeSource;
 }
 
