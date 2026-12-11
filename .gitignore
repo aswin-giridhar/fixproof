@@ -17,3 +17,4 @@ broadcast/*/440050/
 /.superpowers/
 contracts/lib/
 contracts/out/
+*.tsbuildinfo
