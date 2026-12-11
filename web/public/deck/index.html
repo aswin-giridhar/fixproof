@@ -109,13 +109,13 @@ p,li,dd,dt{font-size:calc(var(--u)*1.45);line-height:1.45}
 .outcome.no{background:var(--fail-bg);color:#5c120d}
 
 /* architecture */
-.arch{display:grid;grid-template-columns:1fr auto 1.15fr auto 1fr;grid-template-rows:1fr 1fr;gap:calc(var(--u)*1.2) calc(var(--u)*.8);align-items:center;flex:1}
+.arch{display:grid;grid-template-columns:1fr auto .8fr auto 1fr;grid-template-rows:1fr 1fr;gap:calc(var(--u)*1.2) calc(var(--u)*.8);align-items:center;flex:1}
 .node{background:var(--card);border:1px solid var(--line);border-radius:calc(var(--u)*.5);padding:calc(var(--u)*1.3) calc(var(--u)*1.5)}
 .node h3{font-size:calc(var(--u)*1.75)}
 .node p{font-size:calc(var(--u)*1.25);color:var(--ink-2)}
-.node.core{grid-column:3;grid-row:1/3;background:var(--ink);color:#fff;border:0;align-self:stretch;display:flex;flex-direction:column;justify-content:center;text-align:center}
+.node.core{grid-column:3;grid-row:1/3;background:var(--ink);color:#fff;border:0;align-self:center;justify-self:center;max-width:22ch;padding:calc(var(--u)*1.1) calc(var(--u)*1.4);display:flex;flex-direction:column;justify-content:center;text-align:center}
 .node.core p{color:#c3cde4}
-.node.core img{width:calc(var(--u)*7);border-radius:50%;margin:0 auto calc(var(--u)*1)}
+.node.core img{width:calc(var(--u)*3.2);border-radius:50%;margin:0 auto calc(var(--u)*.6)}
 .edge{font-size:calc(var(--u)*1.2);font-weight:600;color:var(--ring);text-align:center;white-space:nowrap}
 .edge span{display:block;font-size:calc(var(--u)*2);line-height:1}
 .fixflow{grid-column:5;grid-row:1/3;align-self:center;justify-self:center;margin-top:0}
@@ -126,25 +126,25 @@ p,li,dd,dt{font-size:calc(var(--u)*1.45);line-height:1.45}
 .facts dd{font-size:calc(var(--u)*1.7);border-bottom:1px solid var(--line);padding-bottom:calc(var(--u)*1.2)}
 
 /* live run */
-.live{display:grid;grid-template-columns:1.55fr 1fr;gap:calc(var(--u)*2.4);flex:1;min-height:0}
+.live{display:grid;grid-template-columns:2.7fr 1fr;gap:calc(var(--u)*2.4);flex:1;min-height:0}
 .live figure{min-height:0;display:flex;flex-direction:column}
 .live figure img{width:100%;height:auto;max-height:100%;object-fit:contain;object-position:top left;border:1px solid var(--line);border-radius:calc(var(--u)*.4);background:#fff}
 .live figcaption{font-size:calc(var(--u)*1.1);color:var(--ink-2);margin-top:calc(var(--u)*.6)}
 .stubs{display:flex;flex-direction:column;gap:calc(var(--u)*1.4)}
-.stub{padding:calc(var(--u)*1.4) calc(var(--u)*1.6)}
+.stub{padding:calc(var(--u)*1.1) calc(var(--u)*1.2)}
 .stub .head{display:flex;justify-content:space-between;align-items:baseline;gap:1em}
 .stub .head h3{font-size:calc(var(--u)*1.6);margin:0}
 .badge{font-weight:600;font-size:calc(var(--u)*1.1);padding:.15em .7em;border-radius:99px}
 .paid .badge{background:var(--pass-bg);color:#063f39}
 .slashed .badge{background:var(--fail-bg);color:#5c120d}
-.stub .score{font-family:var(--display);font-weight:800;font-size:calc(var(--u)*4.2);letter-spacing:-.03em;line-height:1.05;margin:calc(var(--u)*.5) 0}
+.stub .score{font-family:var(--display);font-weight:800;font-size:calc(var(--u)*3);letter-spacing:-.03em;line-height:1.05;margin:calc(var(--u)*.5) 0}
 .stub.paid .score .after{color:var(--pass)}
 .stub.slashed .score .after{color:var(--fail)}
-.stub p{font-size:calc(var(--u)*1.25)}
+.stub p{font-size:calc(var(--u)*1.1)}
 
 /* measured */
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(var(--u)*2);flex:1;align-items:center}
-.stat .n{font-family:var(--display);font-weight:800;font-size:calc(var(--u)*6.6);letter-spacing:-.04em;line-height:1;color:var(--ink);white-space:nowrap}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(var(--u)*2);flex:1;align-items:start;align-content:center}
+.stat .n{font-family:var(--display);font-weight:800;font-size:calc(var(--u)*5.4);letter-spacing:-.04em;line-height:1;color:var(--ink);white-space:nowrap}
 .stat p{margin-top:calc(var(--u)*1);color:var(--ink-2);max-width:18ch}
 .stat{border-top:calc(var(--u)*.35) solid var(--pass);padding-top:calc(var(--u)*1.6)}
 
@@ -179,6 +179,23 @@ p,li,dd,dt{font-size:calc(var(--u)*1.45);line-height:1.45}
   .nav,.progress,.skip,.rotate{display:none !important}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+
+.risks{display:flex;flex-direction:column;justify-content:flex-start;gap:0;margin-top:calc(var(--u)*1.5)}
+.risks>div{display:grid;grid-template-columns:calc(var(--u)*20) 1fr;gap:calc(var(--u)*2.4);align-items:baseline;padding:calc(var(--u)*1.05) 0;border-bottom:1px solid var(--line);font-size:calc(var(--u)*1.45)}
+.risks>div:last-child{border-bottom:0}
+.risks .rh{font-size:calc(var(--u)*1.05);text-transform:uppercase;letter-spacing:.08em;color:var(--ink-2);padding-top:0;border-bottom:calc(var(--u)*.2) solid var(--ink)}
+.risks .q{font-family:var(--display);font-weight:800;color:var(--fail);font-size:calc(var(--u)*1.7)}
+
+.arch2{position:relative;min-height:0}
+.arch2 svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.arch2 line{stroke:#5b6b8c;stroke-width:2;vector-effect:non-scaling-stroke}
+.arch2 line.dash{stroke-dasharray:6 6}
+.n2{position:absolute;width:28%;height:22%;display:flex;flex-direction:column;justify-content:center;background:#e8eef8;border-radius:calc(var(--u)*.5);padding:calc(var(--u)*1.2) calc(var(--u)*1.2);text-align:center}
+.n2 h3{font-size:calc(var(--u)*1.7);margin:0 0 calc(var(--u)*.4)}
+.n2 p{font-size:calc(var(--u)*1.2);color:var(--ink-2)}
+.n2.c2{left:36%;width:28%;top:38%;height:24%;background:var(--ring);color:#fff;display:flex;flex-direction:column;justify-content:center}
+.n2.c2 p{color:#e3e9ff}
+.lb{position:absolute;font-size:calc(var(--u)*1.15);color:var(--ink-2)}
 </style>
 </head>
 <body>
@@ -264,31 +281,40 @@ p,li,dd,dt{font-size:calc(var(--u)*1.45);line-height:1.45}
 
 <section class="slide" id="s6" aria-roledescription="slide" aria-labelledby="t6">
   <h2 id="t6">Bounded risk, by construction</h2>
-  <div class="three grow">
-    <div><h3>Scoped mandate</h3><p class="muted">Session key with a budget, per-claim bond cap and expiry. One-click revoke refunds the unlocked budget.</p></div>
-    <div><h3>Payouts to the operator</h3><p class="muted">Never to the session key. A stolen key cannot redirect funds.</p></div>
-    <div><h3>Worst case is visible</h3><p class="muted"><span class="mono">maxLoss</span> shows the most a key can still lose, on-chain.</p></div>
-    <div><h3>15-minute claim window</h3><p class="muted">After it, anyone can expire the claim. Nothing stays locked.</p></div>
-    <div><h3>Single-use verdicts</h3><p class="muted">Bound to chain, contract, bounty and target hash. No replay.</p></div>
-    <div><h3>Anti-gaming guards</h3><p class="muted">A fix must keep at least 95% of visible text, all links and form controls, and every dependency.</p></div>
+  <div class="risks grow" role="table" aria-label="What could go wrong, and what stops it">
+    <div role="row" class="rh"><span role="columnheader">If…</span><span role="columnheader">…then</span></div>
+    <div role="row"><span role="cell" class="q">the agent overspends</span><span role="cell">A mandate caps its budget, bond per claim and lifetime. The worst case (<span class="mono">maxLoss</span>) is on-chain, and one click revokes it.</span></div>
+    <div role="row"><span role="cell" class="q">its key is stolen</span><span role="cell">Payouts only ever go to the operator, never to the session key.</span></div>
+    <div role="row"><span role="cell" class="q">it games the check</span><span role="cell">The fix must keep 95% of the text, every link, form control and dependency.</span></div>
+    <div role="row"><span role="cell" class="q">a verdict is replayed</span><span role="cell">EIP-712 verdicts are bound to chain, contract, bounty and target, and usable once.</span></div>
+    <div role="row"><span role="cell" class="q">funds get stuck</span><span role="cell">After a 15-minute claim window anyone can expire the claim.</span></div>
   </div>
   <div class="foot"><span>Fixproof</span></div>
 </section>
 
 <section class="slide" id="s7" aria-roledescription="slide" aria-labelledby="t7">
   <h2 id="t7">Architecture</h2>
-  <div class="arch" role="group" aria-label="Architecture diagram. Owner sends the reward and agent operator sends the budget to the Fixproof contract. Agent sends claim and bond to the contract and the published fix to the verifier. Verifier sends a signed verdict to the contract.">
-    <div class="node" style="grid-column:1;grid-row:1"><h3>Owner</h3><p>posts bounty and baseline</p></div>
-    <div class="edge" style="grid-column:2;grid-row:1" aria-hidden="true">reward<span>→</span></div>
-    <div class="node" style="grid-column:1;grid-row:2"><h3>Agent operator</h3><p>opens a mandate for a session key</p></div>
-    <div class="edge" style="grid-column:2;grid-row:2" aria-hidden="true">budget<span>→</span></div>
-    <div class="node core"><img src="assets/logo.png" alt=""><h3>Fixproof contract</h3><p>on Aevum testnet, holds tUSD8 escrow</p></div>
-    <div class="edge" style="grid-column:4;grid-row:1" aria-hidden="true">claim + bond<span>←</span></div>
-    <div class="node" style="grid-column:5;grid-row:1"><h3>Agent (Claude)</h3><p>claims, writes the fix</p></div>
-    <div class="edge" style="grid-column:4;grid-row:2" aria-hidden="true">signed verdict<span>←</span></div>
-    <div class="node" style="grid-column:5;grid-row:2;position:relative"><h3>Verifier</h3><p>re-runs axe-core / npm audit, receives the published fix, signs EIP-712</p></div>
+  <div class="arch2 grow" role="group" aria-label="Architecture diagram. Owner sends the reward and agent operator sends the budget to the Fixproof contract. Agent (Claude) sends claim and bond to the contract and the published fix to the verifier. Verifier sends a signed verdict to the contract.">
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5b6b8c"/></marker></defs>
+      <line x1="28" y1="25" x2="35.6" y2="38.6" marker-end="url(#ah)"/>
+      <line x1="28" y1="75" x2="35.6" y2="61.4" marker-end="url(#ah)"/>
+      <line x1="72" y1="25" x2="64.4" y2="38.6" marker-end="url(#ah)"/>
+      <line x1="72" y1="75" x2="64.4" y2="61.4" marker-end="url(#ah)"/>
+      <line x1="86" y1="29" x2="86" y2="71" class="dash" marker-end="url(#ah)"/>
+    </svg>
+    <div class="n2" style="left:0;top:6%"><h3>Owner</h3><p>posts bounty + baseline</p></div>
+    <div class="n2" style="left:0;bottom:6%"><h3>Agent operator</h3><p>opens a mandate for a session key</p></div>
+    <div class="n2" style="right:0;top:6%"><h3>Agent (Claude)</h3><p>claims, writes the fix</p></div>
+    <div class="n2" style="right:0;bottom:6%"><h3>Verifier</h3><p>re-runs axe-core / npm audit, signs EIP-712</p></div>
+    <div class="n2 c2"><h3>Fixproof contract</h3><p>on Aevum testnet, holds tUSD8 escrow</p></div>
+    <span class="lb" style="left:33.2%;top:27%">reward</span>
+    <span class="lb" style="left:33.2%;top:69%">budget</span>
+    <span class="lb" style="right:33.2%;top:27%">claim + bond</span>
+    <span class="lb" style="right:33.2%;top:69%">signed verdict</span>
+    <span class="lb" style="left:87.5%;top:47%">published fix</span>
   </div>
-  <div class="foot"><span>Published fix: the agent hands it to the verifier, which re-runs the check.</span></div>
+  <div class="foot"><span>Fixproof</span></div>
 </section>
 
 <section class="slide" id="s8" aria-roledescription="slide" aria-labelledby="t8">
@@ -331,7 +357,7 @@ p,li,dd,dt{font-size:calc(var(--u)*1.45);line-height:1.45}
   <div class="stats">
     <div class="stat"><p class="n">13 → 0</p><p>WCAG violations on the civic-form fixture</p></div>
     <div class="stat"><p class="n">15 → 1</p><p>high/critical advisories on the dependency fixture</p></div>
-    <div class="stat"><p class="n">19</p><p>Foundry contract tests pass</p></div>
+    <div class="stat"><p class="n">23</p><p>Foundry contract tests pass</p></div>
     <div class="stat"><p class="n">8</p><p>verifier tests pass</p></div>
   </div>
   <div class="foot"><span>Fixproof</span></div>
