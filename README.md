@@ -141,7 +141,7 @@ flowchart LR
 | | Before | After | New | Verdict |
 |---|---|---|---|---|
 | Council parking-permit form (`civic-form`), axe-core WCAG 2 A/AA | 13 | 0 | 0 | pass |
-| Vulnerable web app (`vuln-app`), npm audit high+critical | 15 | 1 | 0 | pass (target ≥ 1) |
+| Vulnerable web app (`vuln-app`), npm audit high+critical | 15 | 1 | 0 | pass (target max 1) |
 | Lazy agent (unchanged page) | 13 | 13 | 0 | fail → bond slashed |
 | Content deleted to "pass" | — | — | — | guard fails → slashed |
 

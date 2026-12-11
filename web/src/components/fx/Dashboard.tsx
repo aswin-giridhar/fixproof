@@ -93,6 +93,15 @@ export function Dashboard() {
             Post a bounty on a page that fails accessibility checks or a project with vulnerable dependencies. An agent posts a bond, submits a fix, and a
             deterministic check decides: fewer issues and none new pays the agent; anything else pays you its bond.
           </p>
+          <p className="judge-note">
+            <strong>Live testnet demo.</strong> Everything here sends real transactions on QDay Aevum testnet with test tUSD8. The
+            lazy-agent (slash) demo only runs on the demo wallet&apos;s bounties; your own bounties get the honest agent. Every
+            transaction from the reference run is listed in the{" "}
+            <a href="https://github.com/aswin-giridhar/fixproof#aevum-integration" target="_blank" rel="noreferrer">
+              README<span className="sr-only"> (opens in a new tab)</span>
+            </a>
+            .
+          </p>
           <p className="sync" role="status" aria-live="polite">
             {error ? (
               <span className="sync-err">{state ? `Showing the last good state. ${error}` : error}</span>

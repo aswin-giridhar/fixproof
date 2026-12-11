@@ -28,6 +28,21 @@ export function RunLog({ run, bounty }: { run: Run | null; bounty?: Bounty }) {
   const verdictEvent = run ? [...run.events].reverse().find((e) => e.verdict) : undefined;
   const v = verdictEvent?.verdict;
   const artifact = run ? [...run.events].reverse().find((e) => e.artifactHash)?.artifactHash : undefined;
+  const settleTx = run ? [...run.events].reverse().find((e) => e.stage === "settle" && e.txHash)?.txHash : undefined;
+  // Net of the contract's 1% protocol fee (feeBps = 100).
+  const net = bounty ? fmt(((BigInt(bounty.reward) * 9900n) / 10000n).toString()) : "";
+  const receipt =
+    v && bounty
+      ? [
+          `Fixproof verdict receipt — bounty #${bounty.id} (QDay Aevum testnet)`,
+          `Check: ${bounty.check === "a11y" ? "accessibility (axe-core WCAG 2 A/AA)" : "dependencies (npm audit high+critical)"}`,
+          `Result: ${v.beforeCount} -> ${v.afterCount}, ${v.newViolations} new — ${v.passed ? `PASSED, paid ${net} tUSD8 to the operator` : `FAILED, ${fmt(bounty.bond)} tUSD8 bond slashed to the owner`}`,
+          artifact ? `Published fix: ${artifact}` : "",
+          settleTx ? `Settlement: https://explorer-test.qday.info/tx/${settleTx}` : "",
+        ]
+          .filter(Boolean)
+          .join("\n")
+      : "";
 
   return (
     <Panel id="runlog" title="Agent run log" desc="Every step the agent takes, live, with the transactions it sends.">
@@ -74,7 +89,7 @@ export function RunLog({ run, bounty }: { run: Run | null; bounty?: Bounty }) {
               <div className="verdict-text">
                 <p className="verdict-title">
                   {v.passed
-                    ? `Fix proven. Paid ${bounty ? fmt(bounty.reward) : ""} tUSD8 to the operator.`
+                    ? `Fix proven. Paid ${net} tUSD8 to the operator (after the 1% fee).`
                     : `Fix rejected. Bond of ${bounty ? fmt(bounty.bond) : ""} tUSD8 slashed to the owner.`}
                 </p>
                 <p>
@@ -82,12 +97,35 @@ export function RunLog({ run, bounty }: { run: Run | null; bounty?: Bounty }) {
                   {!v.passed && v.newViolations > 0 && " A fix may not introduce new issues."}
                   {!v.passed && v.newViolations === 0 && " The count did not fall far enough."}
                 </p>
-                {artifact && (
-                  <p className="small">
-                    Published fix: <span className="mono">{artifact.slice(0, 18)}…</span>{" "}
-                    <a href="#reverify">Re-verify it yourself</a>
-                  </p>
-                )}
+                <dl className="receipt">
+                  {settleTx && (
+                    <>
+                      <dt>Settlement</dt>
+                      <dd>
+                        <TxLink hash={settleTx} />
+                      </dd>
+                    </>
+                  )}
+                  {artifact && (
+                    <>
+                      <dt>Published fix</dt>
+                      <dd className="mono">{artifact}</dd>
+                    </>
+                  )}
+                  <dt>Signed by</dt>
+                  <dd>Registered verifier, EIP-712 verdict checked on chain</dd>
+                </dl>
+                <p className="small">
+                  <a href="#reverify">Re-verify it yourself</a>
+                  {receipt && (
+                    <>
+                      {" · "}
+                      <button type="button" className="linkish" onClick={() => void navigator.clipboard?.writeText(receipt)}>
+                        Copy receipt
+                      </button>
+                    </>
+                  )}
+                </p>
               </div>
             </div>
           )}
