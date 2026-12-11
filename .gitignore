@@ -18,3 +18,5 @@ broadcast/*/440050/
 contracts/lib/
 contracts/out/
 *.tsbuildinfo
+
+.vercel

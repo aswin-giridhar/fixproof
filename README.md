@@ -8,7 +8,7 @@ Fixproof is an outcome-based payment rail for AI agents on the **QDay Aevum test
 
 | | |
 |---|---|
-| **Live app** | _LIVE_URL_ |
+| **Live app** | https://fixproof-umber.vercel.app |
 | **Contract (Aevum testnet, chain 44005)** | [`0xd5919aCb5362b3F490876129a870968bBF1Eade8`](https://explorer-test.qday.info/address/0xd5919aCb5362b3F490876129a870968bBF1Eade8) |
 | **Payment token** | tUSD8 [`0x4565…3483`](https://explorer-test.qday.info/address/0x456569838f1d43009A91ebA4263147Afd7233483) (6 decimals) |
 | **Video** | _VIDEO_URL_ |
@@ -125,7 +125,16 @@ flowchart LR
 
 **End-to-end run:**
 
-<!-- E2E_TABLE -->
+Run live on the deployed app on 11 Dec 2026, from the public dashboard. All six receipts have status 1.
+
+| Bounty | Step | Transaction |
+|---|---|---|
+| #1 | Owner posts bounty (0.50 tUSD8 reward, 0.10 bond, target 0) | [`0xd84686…c7c0`](https://explorer-test.qday.info/tx/0xd84686cd5805552f9046a5f26ca49d322e7ddcc52be87439c72b8c046db7c7c0) |
+| #1 | Honest agent claims, locks 0.10 bond from the mandate | [`0x3cec32…ae23`](https://explorer-test.qday.info/tx/0x3cec321cfb7e22034405c1516ec25d2874f87ae3f8a8a97a880f08ebb5d5ae23) |
+| #1 | Verdict 13 → 0, 0 new: **paid** 0.50 minus 1% fee to the operator, bond returned | [`0xf53b84…6175`](https://explorer-test.qday.info/tx/0xf53b84d46fd444829f59c4e7489cdc9781bf4844611e48d1aa92790b76d56175) |
+| #2 | Owner posts a second bounty | [`0xb54f07…ee85`](https://explorer-test.qday.info/tx/0xb54f07e922bc606af118cbfed7afa3ecfbc9517d57b2e1631dca72b0539aee85) |
+| #2 | Lazy agent claims, locks 0.10 bond | [`0xcee1b2…abb3`](https://explorer-test.qday.info/tx/0xcee1b235ae8e8f09ee1642599cb66cbc91a607faa7d53e2a328642eed217abb3) |
+| #2 | Verdict 13 → 13: **slashed**, 0.10 bond paid to the owner, bounty reopened | [`0xc7fb78…c4f8`](https://explorer-test.qday.info/tx/0xc7fb7824bbc2e04615b65c42533690b700f4c12e62a69440cc1de2003424c4f8) |
 
 - **Aevum specifics handled:**
   - Shanghai EVM: `evm_version = "shanghai"`.
