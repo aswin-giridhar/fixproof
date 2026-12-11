@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { checkLabel, fmt, responseError, settledByBounty, short, noun, type AppState, type ChainEvent } from "@/lib/fixproof";
+import { artifactCache, checkLabel, fmt, responseError, settledByBounty, short, noun, type AppState, type ChainEvent } from "@/lib/fixproof";
 import { Note, Panel, TxLink } from "./bits";
 
 const str = (v: unknown) => (v === undefined || v === null ? "" : String(v));
@@ -117,9 +117,13 @@ export function Reverify({ state, preselect }: { state: AppState | null; presele
     setBusy(true);
     try {
       const ext = b.check === "a11y" ? "html" : "json";
-      const art = await fetch(`/artifacts/${h}.${ext}`, { cache: "no-store" });
-      if (!art.ok) throw new Error(art.status === 404 ? `No published fix with that hash was found at /artifacts/${short(h, 10, 6)}.${ext}.` : `Downloading the fix failed with HTTP ${art.status}.`);
-      const artifact = await art.text();
+      const key = (h.startsWith("0x") ? h : `0x${h}`).toLowerCase();
+      let artifact = artifactCache.get(key);
+      if (artifact === undefined) {
+        const art = await fetch(`/artifacts/${h}.${ext}`, { cache: "no-store" });
+        if (!art.ok) throw new Error(art.status === 404 ? `No published fix with that hash was found at /artifacts/${short(h, 10, 6)}.${ext}.` : `Downloading the fix failed with HTTP ${art.status}.`);
+        artifact = await art.text();
+      }
       const res = await fetch("/api/verify", {
         method: "POST",
         headers: { "content-type": "application/json" },

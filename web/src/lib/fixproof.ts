@@ -143,12 +143,17 @@ const num = (v: unknown): number => {
 };
 
 /** Latest Settled event per bounty id, read from the audit trail. */
+/** Fixes produced in this browser session, by artifact hash: Re-verify works even if the
+ *  server instance that stored the artifact is gone (serverless). */
+export const artifactCache = new Map<string, string>();
+
 export function settledByBounty(events: ChainEvent[]): Map<number, SettledInfo> {
   const map = new Map<number, SettledInfo>();
   for (const e of events) {
     if (e.name !== "Settled") continue;
     const a = e.args ?? {};
     const id = num(e.bountyId ?? a.bountyId);
+    if (map.has(id)) continue; // events are newest first: keep the latest verdict
     map.set(id, {
       passed: a.passed === true || a.passed === "true",
       artifactHash: String(a.artifactHash ?? ""),

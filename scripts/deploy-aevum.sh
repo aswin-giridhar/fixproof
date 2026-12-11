@@ -27,6 +27,7 @@ trap 'rm -f "$PWFILE"' EXIT
 PWARGS=()
 if { exec 3</dev/tty; } 2>/dev/null; then
   read -r -s -p "Keystore password for aevum-deployer: " PW <&3; echo
+  PW=${PW%$'\r'}   # Windows consoles send CR with Enter; it is not part of the password
   printf '%s' "$PW" > "$PWFILE"; unset PW
   PWARGS=(--password-file "$PWFILE")
 else
@@ -53,9 +54,14 @@ for attempt in 1 2 3 4 5 6 7 8; do
   cur=$(wait_healthy) || { echo "RPC unhealthy, waiting…"; continue; }
   if [ "$attempt" -gt 1 ] && [ "$cur" != "$START_NONCE" ] && [ -f "$RUN" ]; then extra=(--resume); fi
   echo "Attempt $attempt ${extra[*]:-}"
+  LOG=$(mktemp)
   if (cd contracts && forge script script/Deploy.s.sol:Deploy --rpc-url $RPC --broadcast --legacy \
       --with-gas-price 1gwei --account aevum-deployer "${PWARGS[@]}" --sender "$SENDER" \
-      --slow --timeout 120 "${extra[@]}"); then ok=1; break; fi
+      --slow --timeout 120 "${extra[@]}") 2>&1 | tee "$LOG"; [ "${PIPESTATUS[0]}" = 0 ]; then ok=1; rm -f "$LOG"; break; fi
+  if grep -qiE "decrypt keystore|Mac Mismatch" "$LOG"; then
+    rm -f "$LOG"; echo "Wrong keystore password (nothing was sent). Run the script again."; exit 1
+  fi
+  rm -f "$LOG"
   echo "Attempt $attempt failed (RPC flaked); retrying in 10 s…"; sleep 10
 done
 [ "$ok" = 1 ] || { echo "Deploy did not complete after 8 attempts. Nothing is lost; run this script again."; exit 1; }

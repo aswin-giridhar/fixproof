@@ -56,6 +56,11 @@ function contentFingerprint(html: string) {
   const fp = {
     tokens,
     links: doc.querySelectorAll("a[href]").length,
+    hrefs: [...doc.querySelectorAll("a[href]")].map((a) => a.getAttribute("href") ?? "").sort().join("\n"),
+    active: [...doc.querySelectorAll("script, iframe, object, embed, form, base, meta[http-equiv]")]
+      .map((el) => `${el.tagName}|${el.getAttribute("src") ?? ""}|${el.getAttribute("action") ?? ""}|${el.tagName === "SCRIPT" ? (el.textContent ?? "") : ""}`)
+      .sort()
+      .join("\n"),
     controls: doc.querySelectorAll("input, select, textarea, button").length,
   };
   dom.window.close();
@@ -77,7 +82,9 @@ export function a11yGuard(original: string, fixed: string): boolean {
     }
   }
   const ratio = a.tokens.length === 0 ? 1 : kept / a.tokens.length;
-  return ratio >= 0.95 && a.links === b.links && a.controls === b.controls;
+  // Same links pointing to the same places, and no added or altered scripts/frames/form targets:
+  // an injected page cannot get a model to redirect users and still be paid.
+  return ratio >= 0.95 && a.links === b.links && a.hrefs === b.hrefs && a.controls === b.controls && a.active === b.active;
 }
 
 export async function a11yVerdict(original: string, fixed: string): Promise<VerdictResult> {

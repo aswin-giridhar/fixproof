@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { addressLink, FIXPROOF_ENV, plain, short, type RunEvent } from "@/lib/fixproof";
+import { addressLink, FIXPROOF_ENV, plain, short, type RunEvent, artifactCache } from "@/lib/fixproof";
 import { AuditTrail, Reverify } from "./Audit";
 import { Bounties, claimBlocker, type RunMode } from "./Bounties";
 import { useAppState, useNow } from "./hooks";
@@ -62,7 +62,11 @@ export function Dashboard() {
             .join("\n");
           if (!data) continue;
           try {
-            const ev = JSON.parse(data) as RunEvent;
+            const ev = JSON.parse(data) as RunEvent & { artifact?: string };
+            if (ev.artifact && ev.artifactHash) {
+              artifactCache.set(ev.artifactHash.toLowerCase(), ev.artifact);
+              delete ev.artifact;
+            }
             if (ev && STAGES.has(ev.stage)) push(ev);
           } catch {
             // Ignore keep-alives and partial lines.

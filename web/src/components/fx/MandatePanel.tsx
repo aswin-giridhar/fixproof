@@ -104,7 +104,7 @@ export function MandatePanel({ state, now, onChange }: { state: AppState | null;
         </Note>
       )}
 
-      {live ? (
+      {live || expired ? (
         <div className="revoke">
           {!confirmRevoke ? (
             <button type="button" className="btn danger" onClick={() => setConfirmRevoke(true)} disabled={busy !== null}>

@@ -34,7 +34,9 @@ export async function GET() {
       }),
     );
 
-    const from = scanned.to >= 0n ? scanned.to + 1n : deployBlock();
+    // Without a recorded deploy block, scan only recent history instead of the whole chain.
+    const start = deployBlock() > 0n ? deployBlock() : head > 5000n ? head - 5000n : 0n;
+    const from = scanned.to >= 0n ? scanned.to + 1n : start;
     if (from <= head) {
       for (const name of EVENTS) {
         const event = fixproofServerAbi.find((x) => x.type === "event" && x.name === name);

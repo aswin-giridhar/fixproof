@@ -27,6 +27,8 @@ export interface Step {
   message: string;
   txHash?: Hex;
   artifactHash?: Hex;
+  /** The fix itself, so the browser can re-verify it without depending on server storage. */
+  artifact?: string;
   verdict?: { beforeCount: number; afterCount: number; newViolations: number; passed: boolean };
 }
 
@@ -47,17 +49,34 @@ export async function* runAgent(bountyId: number, mode: "honest" | "lazy"): Asyn
     3,
     "bounty lookup",
   );
-  const [, checkId, targetHash, , targetMax, reward, bond, , status] = b;
+  const [owner, checkId, targetHash, , targetMax, reward, bond, , status] = b;
   if (status !== 1) {
     yield { stage: "error", message: `Bounty #${bountyId} is not open (it may be claimed or already paid).` };
     return;
   }
-  const check: CheckKind = checkId === CHECK_IDS.a11y ? "a11y" : "deps";
-
-  // 1. Decide and claim
-  if (bond > 0n && reward / bond < 3n && mode === "honest") {
+  // 1. Decide before risking a bond: known check, original available and matching, worth it.
+  const check: CheckKind | null = checkId === CHECK_IDS.a11y ? "a11y" : checkId === CHECK_IDS.deps ? "deps" : null;
+  if (!check) {
+    yield { stage: "error", message: "This bounty uses a check the agent does not support, so it declines." };
+    return;
+  }
+  const original = (await loadArtifact(targetHash)) ?? (await fixtureByHash(targetHash));
+  if (!original || hashArtifact(original).toLowerCase() !== targetHash.toLowerCase()) {
+    yield { stage: "error", message: "The agent cannot find the page or project this bounty is about, so it declines instead of risking its bond." };
+    return;
+  }
+  if (bond > 0n && reward / bond < 3n) {
     yield { stage: "error", message: "The reward is under 3× the bond, so the agent declines this bounty." };
     return;
+  }
+  if (mode === "lazy") {
+    // Lazy mode deliberately loses its bond to the bounty owner: only allowed on the demo
+    // wallet's own bounties, so visitors cannot farm the operator's bonds.
+    const demoOwners = (process.env.DEMO_OWNERS ?? "0x7b326d0d81811319e25ba54403992dcac729d700").toLowerCase().split(",");
+    if (!demoOwners.includes(owner.toLowerCase())) {
+      yield { stage: "error", message: "The lazy-agent demo only runs on bounties posted by the demo wallet. Use the honest agent for your own bounty." };
+      return;
+    }
   }
   yield { stage: "claim", message: `Claiming bounty #${bountyId}: locking a ${fmt(bond)} tUSD8 bond from the mandate…` };
   let claimTx: Hex;
@@ -69,12 +88,7 @@ export async function* runAgent(bountyId: number, mode: "honest" | "lazy"): Asyn
   }
   yield { stage: "claim", message: "Claim confirmed on Aevum.", txHash: claimTx };
 
-  // 2. Fetch the original
-  const original = (await loadArtifact(targetHash)) ?? (await fixtureByHash(targetHash));
-  if (!original) {
-    yield { stage: "error", message: "Could not find the original page or project for this bounty." };
-    return;
-  }
+  // 2. Fetch the original (already validated above)
   yield { stage: "fetch", message: `Fetched the original (${original.length.toLocaleString()} bytes).` };
 
   // 3. Analyse
@@ -111,14 +125,11 @@ export async function* runAgent(bountyId: number, mode: "honest" | "lazy"): Asyn
     fixed,
     targetMax: Number(targetMax),
   });
-  if (hashArtifact(original) !== targetHash) {
-    yield { stage: "error", message: "Original content does not match the bounty's target hash." };
-    return;
-  }
   yield {
     stage: "verify",
     message: `Verdict: ${result.beforeCount} → ${result.afterCount}, ${result.newViolations} new${result.guardOk ? "" : " (content-preservation guard failed)"}.`,
     artifactHash: result.artifactHash,
+    artifact: fixed,
     verdict: { ...pick(result), passed: result.passedRule },
   };
 
