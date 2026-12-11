@@ -43,9 +43,17 @@ contract FixproofTest is Test {
         id = fp.createBounty(CHECK, TARGET, 14, 0, REWARD, BOND, uint64(block.timestamp + 1 days));
     }
 
+    function _consent(address op, uint256 budget, uint256 maxBond, uint64 expiry) internal view returns (bytes memory) {
+        bytes32 digest = fp.mandateDigest(op, session, budget, maxBond, expiry);
+        (uint8 v, bytes32 r, bytes32 s_) = vm.sign(sessionPk, digest);
+        return abi.encodePacked(r, s_, v);
+    }
+
     function _mandate(uint256 budget, uint256 maxBond) internal {
+        uint64 exp = uint64(block.timestamp + 1 hours);
+        bytes memory sig = _consent(operator, budget, maxBond, exp);
         vm.prank(operator);
-        fp.openMandate(session, budget, maxBond, uint64(block.timestamp + 1 hours));
+        fp.openMandate(session, budget, maxBond, exp, sig);
     }
 
     function _verdict(uint256 id, uint32 beforeC, uint32 afterC, uint32 newV)
@@ -268,29 +276,36 @@ contract FixproofTest is Test {
         assertEq(usd.balanceOf(operator) - opBefore, REWARD - REWARD / 100 + BOND);
     }
 
-    function test_revert_strangerCannotTakeOverSessionKey() public {
+    function test_revert_strangerCannotSquatSessionKey() public {
         address attacker = makeAddr("attacker");
         usd.mint(attacker, 1_000_000);
+        uint64 exp = uint64(block.timestamp + 1 hours);
+        // A consent signed for the real operator cannot be replayed by anyone else...
+        bytes memory sigForOperator = _consent(operator, 100_000, 100_000, exp);
         vm.startPrank(attacker);
         usd.approve(address(fp), type(uint256).max);
-        // Before the operator ever registers it, the first registrant binds the key.
-        fp.openMandate(session, 100_000, 100_000, uint64(block.timestamp + 1 hours));
+        vm.expectRevert(Fixproof.BadSessionSig.selector);
+        fp.openMandate(session, 100_000, 100_000, exp, sigForOperator);
+        // ...and a signature from a key the attacker holds is not the session key's.
+        (uint8 v, bytes32 r, bytes32 s_) = vm.sign(0xBAD, keccak256("x"));
+        vm.expectRevert(Fixproof.BadSessionSig.selector);
+        fp.openMandate(session, 100_000, 100_000, exp, abi.encodePacked(r, s_, v));
         vm.stopPrank();
-        vm.prank(operator);
-        vm.expectRevert(Fixproof.NotOperator.selector);
-        fp.openMandate(session, 300_000, BOND, uint64(block.timestamp + 1 hours));
+        _mandate(300_000, BOND); // the real operator still can
     }
 
-    function test_revert_strangerCannotHijackRevokedKey() public {
+    function test_revert_otherOperatorCannotRebindRevokedKey() public {
         _mandate(300_000, BOND);
         vm.prank(operator);
         fp.revokeMandate(session);
-        address attacker = makeAddr("attacker");
-        usd.mint(attacker, 1_000_000);
-        vm.startPrank(attacker);
+        address other = makeAddr("other");
+        usd.mint(other, 1_000_000);
+        uint64 exp = uint64(block.timestamp + 1 hours);
+        bytes memory sig = _consent(other, 100_000, 100_000, exp); // even with the key's consent
+        vm.startPrank(other);
         usd.approve(address(fp), type(uint256).max);
         vm.expectRevert(Fixproof.NotOperator.selector);
-        fp.openMandate(session, 100_000, 100_000, uint64(block.timestamp + 1 hours));
+        fp.openMandate(session, 100_000, 100_000, exp, sig);
         vm.stopPrank();
     }
 

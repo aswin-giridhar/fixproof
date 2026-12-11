@@ -1,3 +1,4 @@
+import { aevumTestnet } from "@aevum-kit/aevum";
 import { accounts, explain, fixproofAddress, fixproofServerAbi, erc20ServerAbi, publicClient, sendAndWait, tusd8, withRetry } from "@/lib/server/chain";
 
 export const dynamic = "force-dynamic";
@@ -29,7 +30,17 @@ export async function POST(req: Request) {
         approveTx = await sendAndWait(operator, { address: tusd8, abi: erc20ServerAbi, functionName: "approve", args: [address, budget] });
       }
       const expiry = BigInt(Math.floor(Date.now() / 1000) + minutes * 60);
-      const txHash = await sendAndWait(operator, { address, abi: fixproofServerAbi, functionName: "openMandate", args: [session.address, budget, maxBond, expiry] });
+      // The session key signs consent to serve this operator under exactly these limits.
+      const sessionSig = await session.signTypedData({
+        domain: { name: "Fixproof", version: "1", chainId: aevumTestnet.id, verifyingContract: address },
+        types: { MandateConsent: [
+          { name: "operator", type: "address" }, { name: "sessionKey", type: "address" },
+          { name: "budget", type: "uint256" }, { name: "maxBondPerClaim", type: "uint256" }, { name: "expiry", type: "uint64" },
+        ] },
+        primaryType: "MandateConsent",
+        message: { operator: operator.address, sessionKey: session.address, budget, maxBondPerClaim: maxBond, expiry },
+      });
+      const txHash = await sendAndWait(operator, { address, abi: fixproofServerAbi, functionName: "openMandate", args: [session.address, budget, maxBond, expiry, sessionSig] });
       return Response.json({ txHash, approveTx });
     }
     return Response.json({ error: "Unknown action. Use open or revoke." }, { status: 400 });

@@ -22,6 +22,10 @@ contract Fixproof is EIP712, ReentrancyGuard, Pausable, Ownable {
         "Verdict(uint256 bountyId,bytes32 checkId,bytes32 targetHash,bytes32 artifactHash,uint32 beforeCount,uint32 afterCount,uint32 newViolations,uint64 issuedAt)"
     );
 
+    bytes32 public constant MANDATE_TYPEHASH = keccak256(
+        "MandateConsent(address operator,address sessionKey,uint256 budget,uint256 maxBondPerClaim,uint64 expiry)"
+    );
+
     enum Status {
         None,
         Open,
@@ -125,6 +129,7 @@ contract Fixproof is EIP712, ReentrancyGuard, Pausable, Ownable {
     error BadVerifier();
     error VerdictUsed();
     error FeeTooHigh();
+    error BadSessionSig();
 
     constructor(IERC20 token_, address treasury_, uint256 feeBps_)
         EIP712("Fixproof", "1")
@@ -187,12 +192,22 @@ contract Fixproof is EIP712, ReentrancyGuard, Pausable, Ownable {
 
     // ---------------------------------------------------------------- agent operator side
 
-    function openMandate(address sessionKey, uint256 budget, uint256 maxBondPerClaim, uint64 expiry)
+    /// @param sessionSig EIP-712 MandateConsent signed by the session key: proof the key agreed to
+    ///        serve this operator under these limits, so nobody can squat someone else's key.
+    function openMandate(
+        address sessionKey,
+        uint256 budget,
+        uint256 maxBondPerClaim,
+        uint64 expiry,
+        bytes calldata sessionSig
+    )
         external
         whenNotPaused
         nonReentrant
     {
         if (sessionKey == address(0) || expiry <= block.timestamp || maxBondPerClaim > budget) revert InvalidParams();
+        bytes32 consent = mandateDigest(msg.sender, sessionKey, budget, maxBondPerClaim, expiry);
+        if (ECDSA.recover(consent, sessionSig) != sessionKey) revert BadSessionSig();
         Mandate storage m = mandates[sessionKey];
         // A session key is bound to the first operator that registers it: nobody else can take it over.
         if (m.operator != address(0) && m.operator != msg.sender) revert NotOperator();
@@ -309,6 +324,16 @@ contract Fixproof is EIP712, ReentrancyGuard, Pausable, Ownable {
     }
 
     // ---------------------------------------------------------------- views
+
+    function mandateDigest(address operator, address sessionKey, uint256 budget, uint256 maxBondPerClaim, uint64 expiry)
+        public
+        view
+        returns (bytes32)
+    {
+        return _hashTypedDataV4(
+            keccak256(abi.encode(MANDATE_TYPEHASH, operator, sessionKey, budget, maxBondPerClaim, expiry))
+        );
+    }
 
     function verdictDigest(Verdict calldata v) public view returns (bytes32) {
         return _hashTypedDataV4(

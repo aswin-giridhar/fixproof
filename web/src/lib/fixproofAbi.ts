@@ -36,6 +36,19 @@ export const fixproofAbi = [
   },
   {
     "type": "function",
+    "name": "MANDATE_TYPEHASH",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
     "name": "MAX_FEE_BPS",
     "inputs": [],
     "outputs": [
@@ -275,6 +288,45 @@ export const fixproofAbi = [
   },
   {
     "type": "function",
+    "name": "mandateDigest",
+    "inputs": [
+      {
+        "name": "operator",
+        "type": "address",
+        "internalType": "address"
+      },
+      {
+        "name": "sessionKey",
+        "type": "address",
+        "internalType": "address"
+      },
+      {
+        "name": "budget",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "maxBondPerClaim",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "expiry",
+        "type": "uint64",
+        "internalType": "uint64"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
     "name": "mandates",
     "inputs": [
       {
@@ -354,6 +406,11 @@ export const fixproofAbi = [
         "name": "expiry",
         "type": "uint64",
         "internalType": "uint64"
+      },
+      {
+        "name": "sessionSig",
+        "type": "bytes",
+        "internalType": "bytes"
       }
     ],
     "outputs": [],
@@ -1022,6 +1079,11 @@ export const fixproofAbi = [
       }
     ],
     "anonymous": false
+  },
+  {
+    "type": "error",
+    "name": "BadSessionSig",
+    "inputs": []
   },
   {
     "type": "error",

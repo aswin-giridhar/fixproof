@@ -17,7 +17,7 @@ export const fixproofServerAbi = parseAbi([
   "function bounties(uint256) view returns (address owner, bytes32 checkId, bytes32 targetHash, uint32 baseline, uint32 targetMax, uint256 reward, uint256 bond, uint64 deadline, uint8 status, address claimant, uint64 claimedAt)",
   "function mandates(address) view returns (address operator, uint256 budget, uint256 maxBondPerClaim, uint64 expiry, bool active)",
   "function maxLoss(address) view returns (uint256)",
-  "function openMandate(address sessionKey, uint256 budget, uint256 maxBondPerClaim, uint64 expiry)",
+  "function openMandate(address sessionKey, uint256 budget, uint256 maxBondPerClaim, uint64 expiry, bytes sessionSig)",
   "function revokeMandate(address sessionKey)",
   "function claim(uint256 id)",
   "function settle(uint256 id, Verdict v, bytes signature)",
@@ -39,6 +39,7 @@ export const fixproofServerAbi = parseAbi([
   "error WrongTarget()",
   "error MandateExists()",
   "error NotOperator()",
+  "error BadSessionSig()",
 ]);
 
 export const erc20ServerAbi = parseAbi([
@@ -107,6 +108,7 @@ export function explain(e: unknown): string {
     WrongTarget: "The verdict is for a different page or project than this bounty.",
     MandateExists: "A mandate is already active for this agent key. Revoke it first.",
     NotOperator: "Only the agent's operator can do that.",
+    BadSessionSig: "The agent key did not sign consent for this mandate.",
   };
   for (const [k, v] of Object.entries(map)) if (s.includes(k)) return v;
   return s.split("\n")[0];
