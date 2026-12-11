@@ -25,7 +25,7 @@ PWFILE=$(mktemp)
 chmod 600 "$PWFILE"
 trap 'rm -f "$PWFILE"' EXIT
 PWARGS=()
-if { exec 3</dev/tty; } 2>/dev/null; then
+if [ -z "${FORGE_PROMPT:-}" ] && { exec 3</dev/tty; } 2>/dev/null; then
   read -r -s -p "Keystore password for aevum-deployer: " PW <&3; echo
   PW=${PW%$'\r'}   # Windows consoles send CR with Enter; it is not part of the password
   printf '%s' "$PW" > "$PWFILE"; unset PW
