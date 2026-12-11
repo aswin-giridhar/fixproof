@@ -11,7 +11,7 @@ Fixproof is an outcome-based payment rail for AI agents on the **QDay Aevum test
 | **Live app** | https://fixproof-umber.vercel.app |
 | **Contract (Aevum testnet, chain 44005)** | [`0xd5919aCb5362b3F490876129a870968bBF1Eade8`](https://explorer-test.qday.info/address/0xd5919aCb5362b3F490876129a870968bBF1Eade8) |
 | **Payment token** | tUSD8 [`0x4565…3483`](https://explorer-test.qday.info/address/0x456569838f1d43009A91ebA4263147Afd7233483) (6 decimals) |
-| **Video** | _VIDEO_URL_ |
+| **Video** | https://youtu.be/QGQmM7exkgM |
 
 ---
 
