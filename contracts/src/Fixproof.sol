@@ -148,7 +148,7 @@ contract Fixproof is EIP712, ReentrancyGuard, Pausable, Ownable {
         uint256 bond,
         uint64 deadline
     ) external whenNotPaused nonReentrant returns (uint256 id) {
-        if (reward == 0 || targetMax >= baseline || deadline <= block.timestamp || targetHash == bytes32(0)) {
+        if (reward == 0 || bond == 0 || targetMax >= baseline || deadline <= block.timestamp || targetHash == bytes32(0)) {
             revert InvalidParams();
         }
         id = ++bountyCount;
@@ -193,7 +193,12 @@ contract Fixproof is EIP712, ReentrancyGuard, Pausable, Ownable {
         nonReentrant
     {
         if (sessionKey == address(0) || expiry <= block.timestamp || maxBondPerClaim > budget) revert InvalidParams();
-        if (mandates[sessionKey].active) revert MandateExists();
+        Mandate storage m = mandates[sessionKey];
+        // A session key is bound to the first operator that registers it: nobody else can take it over.
+        if (m.operator != address(0) && m.operator != msg.sender) revert NotOperator();
+        if (m.active && block.timestamp < m.expiry) revert MandateExists();
+        // Renewing an expired mandate refunds whatever budget it still held.
+        uint256 refund = m.active ? m.budget : 0;
         mandates[sessionKey] = Mandate({
             operator: msg.sender,
             budget: budget,
@@ -202,6 +207,7 @@ contract Fixproof is EIP712, ReentrancyGuard, Pausable, Ownable {
             active: true
         });
         token.safeTransferFrom(msg.sender, address(this), budget);
+        if (refund > 0) token.safeTransfer(msg.sender, refund);
         emit MandateOpened(sessionKey, msg.sender, budget, maxBondPerClaim, expiry);
     }
 
@@ -235,8 +241,9 @@ contract Fixproof is EIP712, ReentrancyGuard, Pausable, Ownable {
     }
 
     /// @notice Pays or slashes on a verdict signed by a verifier registered for the bounty's check.
-    ///         Anyone may submit it; the signature is the authority.
-    function settle(uint256 id, Verdict calldata v, bytes calldata signature) external whenNotPaused nonReentrant {
+    ///         Anyone may submit it; the signature is the authority. Not pausable, so a pause can never
+    ///         turn an honest pending claim into a slash.
+    function settle(uint256 id, Verdict calldata v, bytes calldata signature) external nonReentrant {
         Bounty storage b = bounties[id];
         if (b.status != Status.Claimed) revert WrongStatus();
         if (block.timestamp > b.claimedAt + CLAIM_WINDOW) revert ClaimWindowClosed();

@@ -268,6 +268,52 @@ contract FixproofTest is Test {
         assertEq(usd.balanceOf(operator) - opBefore, REWARD - REWARD / 100 + BOND);
     }
 
+    function test_revert_strangerCannotTakeOverSessionKey() public {
+        address attacker = makeAddr("attacker");
+        usd.mint(attacker, 1_000_000);
+        vm.startPrank(attacker);
+        usd.approve(address(fp), type(uint256).max);
+        // Before the operator ever registers it, the first registrant binds the key.
+        fp.openMandate(session, 100_000, 100_000, uint64(block.timestamp + 1 hours));
+        vm.stopPrank();
+        vm.prank(operator);
+        vm.expectRevert(Fixproof.NotOperator.selector);
+        fp.openMandate(session, 300_000, BOND, uint64(block.timestamp + 1 hours));
+    }
+
+    function test_revert_strangerCannotHijackRevokedKey() public {
+        _mandate(300_000, BOND);
+        vm.prank(operator);
+        fp.revokeMandate(session);
+        address attacker = makeAddr("attacker");
+        usd.mint(attacker, 1_000_000);
+        vm.startPrank(attacker);
+        usd.approve(address(fp), type(uint256).max);
+        vm.expectRevert(Fixproof.NotOperator.selector);
+        fp.openMandate(session, 100_000, 100_000, uint64(block.timestamp + 1 hours));
+        vm.stopPrank();
+    }
+
+    function test_operatorRenewsExpiredMandate_refundsOldBudget() public {
+        _mandate(300_000, BOND);
+        vm.warp(block.timestamp + 2 hours);
+        uint256 before = usd.balanceOf(operator);
+        _mandate(200_000, BOND);
+        assertEq(usd.balanceOf(operator), before + 300_000 - 200_000);
+        (, uint256 budget,,, bool active) = fp.mandates(session);
+        assertEq(budget, 200_000);
+        assertTrue(active);
+    }
+
+    function test_settleStillWorksWhenPaused() public {
+        uint256 id = _claimed();
+        fp.pause();
+        Fixproof.Verdict memory v = _verdict(id, 14, 0, 0);
+        fp.settle(id, v, _sign(verifierPk, v));
+        (,,,,,,,, Fixproof.Status st,,) = fp.bounties(id);
+        assertEq(uint8(st), uint8(Fixproof.Status.Paid));
+    }
+
     function test_revert_feeAboveMax() public {
         vm.expectRevert(Fixproof.FeeTooHigh.selector);
         fp.setFee(301, treasury);
